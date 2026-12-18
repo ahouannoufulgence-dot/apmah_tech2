@@ -1940,3 +1940,80 @@ summary:focus-visible {
 .site-footer .logo {
     justify-content: center;
 }
+
+
+/* =====================================================
+   SECTION VIDÉOS : format vertical (téléphone)
+   Ordinateur / tablette : 3 vidéos côte à côte
+   Mobile : défilement latéral, la vidéo suivante dépasse un peu
+===================================================== */
+
+.videos-section .videos-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+
+    max-width: 1020px;
+    margin: 0 auto;
+}
+
+.videos-section .video-card video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9 / 16;
+
+    object-fit: contain;
+    background-color: var(--dark);
+}
+
+@media screen and (max-width: 900px) {
+
+    .videos-section .videos-container {
+        gap: 18px;
+    }
+
+    .videos-section .video-info {
+        padding: 18px 16px;
+    }
+
+    .videos-section .video-info h3 {
+        font-size: 17px;
+    }
+
+    .videos-section .video-info p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+}
+
+@media screen and (max-width: 600px) {
+
+    .videos-section .videos-container {
+        display: flex;
+        gap: 16px;
+
+        max-width: none;
+        margin: 0 -14px;
+        padding: 4px 14px 14px;
+
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 14px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .videos-section .videos-container::-webkit-scrollbar {
+        display: none;
+    }
+
+    .videos-section .video-card {
+        flex: 0 0 74%;
+        scroll-snap-align: start;
+    }
+
+    .videos-section .video-info h3 {
+        font-size: 18px;
+    }
+}
+
