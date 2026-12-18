@@ -2017,3 +2017,124 @@ summary:focus-visible {
     }
 }
 
+
+/* =====================================================
+   ACCUEIL : améliorations
+   titre équilibré, voile plus léger, étiquette lisible,
+   apparition progressive et zoom lent sur la photo
+===================================================== */
+
+/* Titre : les lignes se répartissent mieux, plus de mot seul */
+.hero h1 {
+    max-width: 1000px;
+    text-wrap: balance;
+}
+
+.hero h1 span {
+    text-wrap: balance;
+}
+
+/* Voile : on voit mieux la photo, le texte reste lisible */
+.hero-overlay {
+    background: linear-gradient(
+        90deg,
+        rgba(9, 19, 31, 0.90) 0%,
+        rgba(9, 19, 31, 0.66) 48%,
+        rgba(9, 19, 31, 0.16) 100%
+    );
+}
+
+/* Étiquette rouge : version plus claire (même teinte que « Contactez-nous ») */
+.hero-label {
+    color: #ff777d;
+}
+
+/* Ligne de réassurance sous les boutons */
+.hero .hero-note {
+    max-width: none;
+    margin: 22px 0 0;
+
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    line-height: 1.6;
+
+    color: rgba(255, 255, 255, 0.72);
+}
+
+/* Zoom très lent sur la photo (calque placé sous le voile) */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: inherit;
+    transform-origin: 65% 50%;
+    animation: hero-zoom 22s ease-out both;
+}
+
+@keyframes hero-zoom {
+    from { transform: scale(1); }
+    to   { transform: scale(1.08); }
+}
+
+/* Apparition progressive du texte */
+.hero-label,
+.hero h1,
+.hero-content > p:not(.hero-note),
+.hero-buttons,
+.hero .hero-note {
+    animation: hero-in 0.8s ease both;
+}
+
+.hero-label                           { animation-delay: 0.10s; }
+.hero h1                              { animation-delay: 0.25s; }
+.hero-content > p:not(.hero-note)     { animation-delay: 0.40s; }
+.hero-buttons                         { animation-delay: 0.55s; }
+.hero .hero-note                      { animation-delay: 0.70s; }
+
+@keyframes hero-in {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .hero .hero-note {
+        text-align: center;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .hero-overlay {
+        background: rgba(9, 19, 31, 0.76);
+    }
+
+    .hero .hero-note {
+        font-size: 12px;
+        margin-top: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hero::before,
+    .hero-label,
+    .hero h1,
+    .hero-content > p:not(.hero-note),
+    .hero-buttons,
+    .hero .hero-note {
+        animation: none;
+    }
+}
+
+
+/* Titre d'accueil : ombre douce pour rester lisible sur les zones claires de la photo */
+.hero h1 {
+    text-shadow: 0 2px 18px rgba(5, 12, 22, 0.55);
+}
