@@ -497,3 +497,37 @@ const emailBody =
 
 }); 
 
+// MENU MOBILE APMAH TECH
+document.addEventListener("DOMContentLoaded", function () {
+
+    const menuToggle = document.querySelector(".menu-toggle");
+    const navigation = document.querySelector(".navigation");
+
+    if (!menuToggle || !navigation) {
+        console.error("Bouton ou navigation introuvable.");
+        return;
+    }
+
+    menuToggle.addEventListener("click", function () {
+
+        navigation.classList.toggle("active");
+
+        const isOpen = navigation.classList.contains("active");
+
+        menuToggle.setAttribute("aria-expanded", isOpen);
+
+    });
+
+    // Fermer le menu après avoir cliqué sur un lien
+    navigation.querySelectorAll("a").forEach(function (link) {
+
+        link.addEventListener("click", function () {
+
+            navigation.classList.remove("active");
+            menuToggle.setAttribute("aria-expanded", "false");
+
+        });
+
+    });
+
+});
