@@ -3267,3 +3267,20 @@ img {
         display: flex;
     }
 }
+@media screen and (max-width: 768px) {
+
+    .navigation {
+        display: none;
+    }
+
+    .navigation.active {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .menu-toggle {
+        display: block;
+        cursor: pointer;
+        z-index: 1001;
+    }
+}
