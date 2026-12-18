@@ -3216,3 +3216,54 @@ img {
         height: 58px;
     }  
 }
+/* CORRECTION HEADER MOBILE */
+@media screen and (max-width: 768px) {
+
+    .header-content {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: nowrap;
+        width: 100%;
+        padding: 12px 18px;
+        gap: 10px;
+    }
+
+    .logo {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .logo img {
+        width: 55px;
+        height: 55px;
+        object-fit: contain;
+    }
+
+    .menu-toggle {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+        cursor: pointer;
+    }
+
+    .navigation {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        display: none;
+        flex-direction: column;
+        background: #ffffff;
+        padding: 20px;
+        z-index: 1000;
+    }
+
+    .navigation.active {
+        display: flex;
+    }
+}
