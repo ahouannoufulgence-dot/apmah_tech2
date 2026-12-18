@@ -4,66 +4,91 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
+    const MOBILE_BREAKPOINT = 768;
+    const QUOTE_EMAIL = "ahouannoup@gmail.com";
+
+
     // 1. MENU MOBILE
 
     const menuToggle = document.querySelector(".menu-toggle");
     const navigation = document.querySelector(".navigation");
 
+    function setMenu(open) {
+
+        if (!menuToggle || !navigation) return;
+
+        navigation.classList.toggle("active", open);
+
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute(
+            "aria-label",
+            open ? "Fermer le menu" : "Ouvrir le menu"
+        );
+
+        menuToggle.textContent = open ? "✕" : "☰";
+
+    }
+
     if (menuToggle && navigation) {
 
         menuToggle.addEventListener("click", () => {
-
-            const isOpen = navigation.classList.toggle("active");
-
-            menuToggle.setAttribute("aria-expanded", isOpen);
-            menuToggle.setAttribute(
-                "aria-label",
-                isOpen ? "Fermer le menu" : "Ouvrir le menu"
-            );
-
-            menuToggle.textContent = isOpen ? "✕" : "☰";
-
+            setMenu(!navigation.classList.contains("active"));
         });
 
+        // Fermeture quand on choisit une rubrique
         navigation.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", () => setMenu(false));
+        });
 
-            link.addEventListener("click", () => {
+        // Fermeture avec la touche Échap
+        document.addEventListener("keydown", event => {
 
-                navigation.classList.remove("active");
-                menuToggle.setAttribute("aria-expanded", "false");
-                menuToggle.setAttribute("aria-label", "Ouvrir le menu");
-                menuToggle.textContent = "☰";
+            if (event.key === "Escape" && navigation.classList.contains("active")) {
+                setMenu(false);
+                menuToggle.focus();
+            }
 
-            });
+        });
+
+        // Fermeture au clic en dehors du menu
+        document.addEventListener("click", event => {
+
+            if (
+                navigation.classList.contains("active") &&
+                !navigation.contains(event.target) &&
+                !menuToggle.contains(event.target)
+            ) {
+                setMenu(false);
+            }
+
+        });
+
+        // Remise à zéro si l'écran passe en mode ordinateur
+        window.addEventListener("resize", () => {
+
+            if (
+                window.innerWidth > MOBILE_BREAKPOINT &&
+                navigation.classList.contains("active")
+            ) {
+                setMenu(false);
+            }
 
         });
 
     }
 
 
-    // 2. HEADER AU DÉFILEMENT
-
-    const header = document.querySelector(".header");
-
-    function updateHeader() {
-
-        if (!header) return;
-
-        header.classList.toggle("scrolled", window.scrollY > 50);
-
-    }
-
-    window.addEventListener("scroll", updateHeader);
-    updateHeader();
-
-
-    // 3. ANIMATIONS
+    // 2. ANIMATIONS D'APPARITION
 
     const animatedElements = document.querySelectorAll(
         ".service-card, .expertise-content, .expertise-image, .about-content, .about-image, .video-card, .quote-content, .quote-form-container"
     );
 
-    if ("IntersectionObserver" in window) {
+    const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if ("IntersectionObserver" in window && !reduceMotion) {
 
         const observer = new IntersectionObserver((entries, observerInstance) => {
 
@@ -87,26 +112,74 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
-    } else {
+    }
+    // Sans IntersectionObserver ou avec « réduire les animations » :
+    // aucun élément n'est masqué, tout reste visible.
 
-        animatedElements.forEach(element => {
-            element.classList.add("visible");
+
+    // 3. ÉVÉNEMENTS DE DÉFILEMENT (un seul écouteur, limité à 1 fois par image)
+
+    const header = document.querySelector(".header");
+    const backToTop = document.querySelector(".back-to-top");
+    const sections = document.querySelectorAll("section[id]");
+    const navLinks = document.querySelectorAll(".navigation a[href^='#']");
+
+    function updateOnScroll() {
+
+        const scrollY = window.scrollY;
+
+        // En-tête
+        if (header) {
+            header.classList.toggle("scrolled", scrollY > 50);
+        }
+
+        // Bouton « retour en haut » (s'il existe dans la page)
+        if (backToTop) {
+            backToTop.classList.toggle("show", scrollY > 400);
+        }
+
+        // Lien actif dans la navigation
+        let currentSection = "";
+
+        sections.forEach(section => {
+
+            const top = section.offsetTop - 150;
+
+            if (scrollY >= top && scrollY < top + section.offsetHeight) {
+                currentSection = section.getAttribute("id");
+            }
+
+        });
+
+        navLinks.forEach(link => {
+
+            link.classList.toggle(
+                "active",
+                link.getAttribute("href") === "#" + currentSection
+            );
+
         });
 
     }
 
+    let scrollTicking = false;
 
-    // 4. RETOUR EN HAUT
+    window.addEventListener("scroll", () => {
 
-    const backToTop = document.querySelector(".back-to-top");
+        if (scrollTicking) return;
+
+        scrollTicking = true;
+
+        window.requestAnimationFrame(() => {
+            updateOnScroll();
+            scrollTicking = false;
+        });
+
+    }, { passive: true });
+
+    updateOnScroll();
 
     if (backToTop) {
-
-        window.addEventListener("scroll", () => {
-
-            backToTop.classList.toggle("show", window.scrollY > 400);
-
-        });
 
         backToTop.addEventListener("click", event => {
 
@@ -114,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             window.scrollTo({
                 top: 0,
-                behavior: "smooth"
+                behavior: reduceMotion ? "auto" : "smooth"
             });
 
         });
@@ -122,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // 5. FORMULAIRE DE DEVIS
+    // 4. FORMULAIRE DE DEVIS (ouvre l'application e-mail avec le message prérempli)
 
     const quoteForm = document.querySelector("#quote-form");
 
@@ -138,23 +211,18 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const formData = new FormData(quoteForm);
-
-            const name = formData.get("name");
-            const phone = formData.get("phone");
-            const email = formData.get("email");
-            const service = formData.get("service");
-            const message = formData.get("message");
+            const field = key => String(formData.get(key) || "").trim();
 
             const emailBody =
                 "Nouvelle demande de devis APMAH TECH\n\n" +
-                "Nom : " + name + "\n" +
-                "Téléphone : " + phone + "\n" +
-                "Email : " + email + "\n" +
-                "Service : " + service + "\n\n" +
-                "Description du projet :\n" + message;
+                "Nom : " + field("name") + "\n" +
+                "Téléphone : " + field("phone") + "\n" +
+                "Email : " + field("email") + "\n" +
+                "Service : " + field("service") + "\n\n" +
+                "Description du projet :\n" + field("message");
 
             const mailtoLink =
-                "mailto:ahouannoup@gmail.com" +
+                "mailto:" + QUOTE_EMAIL +
                 "?subject=" + encodeURIComponent("Nouvelle demande de devis") +
                 "&body=" + encodeURIComponent(emailBody);
 
@@ -165,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // 6. CONTRÔLE DES VIDÉOS
+    // 5. CONTRÔLE DES VIDÉOS (une seule vidéo à la fois)
 
     const videos = document.querySelectorAll("video");
 
@@ -186,54 +254,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    // 7. ANNÉE AUTOMATIQUE
+    // 6. ANNÉE AUTOMATIQUE
 
     const yearElement = document.querySelector("#current-year");
 
     if (yearElement) {
-
         yearElement.textContent = new Date().getFullYear();
-
     }
-
-
-    // 8. NAVIGATION ACTIVE
-
-    const sections = document.querySelectorAll("section[id]");
-    const navLinks = document.querySelectorAll(".navigation a[href^='#']");
-
-    function updateActiveLink() {
-
-        let currentSection = "";
-
-        sections.forEach(section => {
-
-            const sectionTop = section.offsetTop - 150;
-            const sectionBottom = sectionTop + section.offsetHeight;
-
-            if (
-                window.scrollY >= sectionTop &&
-                window.scrollY < sectionBottom
-            ) {
-
-                currentSection = section.getAttribute("id");
-
-            }
-
-        });
-
-        navLinks.forEach(link => {
-
-            link.classList.toggle(
-                "active",
-                link.getAttribute("href") === "#" + currentSection
-            );
-
-        });
-
-    }
-
-    window.addEventListener("scroll", updateActiveLink);
-    updateActiveLink();
 
 });
