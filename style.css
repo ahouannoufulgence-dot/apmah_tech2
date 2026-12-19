@@ -2138,3 +2138,68 @@ summary:focus-visible {
 .hero h1 {
     text-shadow: 0 2px 18px rgba(5, 12, 22, 0.55);
 }
+
+
+/* =====================================================
+   CHIFFRES CLÉS
+===================================================== */
+
+.stats {
+    padding: 38px 0;
+    background-color: var(--navy);
+    color: var(--white);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    padding: 6px 14px;
+    text-align: center;
+}
+
+.stat-item + .stat-item {
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.stat-number {
+    font-size: clamp(34px, 6vw, 56px);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--white);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+    font-size: clamp(10.5px, 1.6vw, 13px);
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+@media screen and (max-width: 600px) {
+
+    .stats {
+        padding: 30px 0;
+    }
+
+    .stat-item {
+        padding: 4px 6px;
+    }
+
+    .stat-label {
+        letter-spacing: 0.6px;
+    }
+}
+
