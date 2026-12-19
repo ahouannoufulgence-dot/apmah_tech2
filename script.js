@@ -117,6 +117,55 @@ document.addEventListener("DOMContentLoaded", () => {
     // aucun élément n'est masqué, tout reste visible.
 
 
+    // 2 bis. CHIFFRES CLÉS (compteur animé quand la bande apparaît)
+
+    const counters = document.querySelectorAll(".stat-number[data-target]");
+
+    function showCounter(element, value) {
+        element.textContent = value + (element.dataset.suffix || "");
+    }
+
+    if ("IntersectionObserver" in window && !reduceMotion && counters.length) {
+
+        // Les valeurs finales restent dans le HTML : sans JavaScript, tout s'affiche.
+        counters.forEach(element => showCounter(element, 0));
+
+        const counterObserver = new IntersectionObserver((entries, observerInstance) => {
+
+            entries.forEach(entry => {
+
+                if (!entry.isIntersecting) return;
+
+                const element = entry.target;
+                const target = Number(element.dataset.target);
+                const duration = 1400;
+                const start = performance.now();
+
+                function step(now) {
+
+                    const progress = Math.min((now - start) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+
+                    showCounter(element, Math.round(target * eased));
+
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+
+                }
+
+                window.requestAnimationFrame(step);
+                observerInstance.unobserve(element);
+
+            });
+
+        }, { threshold: 0.6 });
+
+        counters.forEach(element => counterObserver.observe(element));
+
+    }
+
+
     // 3. ÉVÉNEMENTS DE DÉFILEMENT (un seul écouteur, limité à 1 fois par image)
 
     const header = document.querySelector(".header");
